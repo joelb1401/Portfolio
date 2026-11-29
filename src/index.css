@@ -85,6 +85,45 @@ ul {
   --gutter: 10rem;
   --gap: 2rem;
   --measure: 46rem;
+
+  /* The grid's own width, and the breathing room either side of it.
+     56.5rem is what the left-weighted layout gave the content, kept
+     exactly so that centring the page rewraps nothing — the abstract
+     still breaks where it did, which --shot-max-h below depends on. */
+  --page-body: 56.5rem;
+  --page-pad: 2.5rem;
+
+  /* The page box. Named because the headshot hangs off its right edge
+     and has to know where that edge falls. */
+  --page-max: calc(var(--page-body) + 2 * var(--page-pad));
+
+  /* The headshot hangs in the band to the right of the page. This is
+     the distance it keeps from the text, and — so the band reads as
+     even — the distance it keeps from the window edge beyond it. */
+  --shot-gap: 3.5rem;
+
+  /* Level with the masthead, which starts at the page's own padding. */
+  --shot-top: clamp(3rem, 8vh, 5.5rem);
+
+  /* The size the photo takes in the flow. It is also the size the band
+     first affords at the breakpoint, so the photo does not change size
+     as it lifts out — only where it sits. */
+  --shot-flow: 18.75rem;
+
+  /* The least the text-and-photo group keeps from either window edge
+     once it is wide enough to sit side by side. */
+  --shot-outer: 7rem;
+
+  /* The photo grows no further than the rule under "1. Education".
+     Because --shot-top is the same clamp as .page's padding-top, the
+     photo and the masthead start on the same line, and the limit is
+     just the distance from the top of the masthead down to that rule
+     — 622px, and the same at every width the fixed layout covers,
+     since the page stops widening long before the band does.
+
+     Re-measure if the abstract above it gains or loses a line:
+       ruleBottom - mastheadTop, at any viewport wider than 94rem. */
+  --shot-max-h: 38.875rem;
 }
 
 body {
@@ -99,16 +138,18 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   Page frame — content is weighted to the left of the viewport rather
-   than centred, which is what makes it read as a paper. The left margin
-   is wide enough to carry the section rail beside the text.
+   Page frame — the content block sits in the middle of the window at
+   every width. The text inside it stays ranged left, as a paper's
+   would; it is the block that is centred, not the lines in it.
    ------------------------------------------------------------------ */
 .page {
-  max-width: calc(var(--gutter) + var(--gap) + var(--measure) + 9.5rem);
+  max-width: var(--page-max);
+  margin-inline: auto;
   padding-top: clamp(3rem, 8vh, 5.5rem);
-  padding-right: 1.5rem;
   padding-bottom: 7rem;
-  padding-left: clamp(1.5rem, 10vw, 9.5rem);
+  /* Opens up a little on a phone, where 2.5rem of each side would be
+     a large share of the screen. */
+  padding-inline: clamp(1.5rem, 6vw, var(--page-pad));
 }
 
 .row {
@@ -149,6 +190,84 @@ body {
 
 .masthead .rule {
   margin-top: 1.4rem;
+}
+
+/* ------------------------------------------------------------------
+   Headshot — in the flow above the abstract by default, so it scrolls
+   off with everything else. The page is weighted left, so past a point
+   the viewport is wide enough to carry the photo in the empty band to
+   its right: there it lifts out of the flow and holds that position
+   for the whole scroll.
+
+   Once it is beside the text, the thing centred in the window is the
+   two of them together — text, gap, photo — which leaves the text
+   block sitting a little left of centre and the margins either side
+   of the pair equal. Below the breakpoint there is no pair to centre,
+   so the text block takes the middle on its own.
+
+   The breakpoint is where the window first affords the photo at the
+   size it has in the flow, so crossing it moves the photo without
+   resizing it: --page-body + --shot-gap + --shot-flow + two outer
+   margins, which comes to 92.75rem.
+   ------------------------------------------------------------------ */
+.headshot {
+  width: min(100%, var(--shot-flow));
+  margin-bottom: 2rem;
+}
+
+/* Nothing to show — a missing file leaves no empty frame behind. */
+.headshot:empty {
+  display: none;
+}
+
+.headshot__img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+@media (min-width: 92.75rem) {
+  :root {
+    /* The smallest of three ceilings, each 0.8 × a height where it is
+       the height that binds, since 4:5 makes width four fifths of it:
+         what the window has left after the text, the gap between them
+           and an outer margin on each side;
+         the rule under Education, which it should not reach past;
+         the window, which a fixed photo must not hang below. */
+    --shot-w: min(
+      calc(
+        100vw - var(--page-body) - var(--shot-gap) - 2 * var(--shot-outer)
+      ),
+      calc(var(--shot-max-h) * 0.8),
+      calc((100vh - 2 * var(--shot-top)) * 0.8)
+    );
+
+    /* What is over at each end once text, gap and photo are laid out.
+       Equal by construction, which is what centres the pair. */
+    --shot-margin: calc(
+      (100vw - var(--page-body) - var(--shot-gap) - var(--shot-w)) / 2
+    );
+  }
+
+  /* Shifted off centre by exactly half the band the photo occupies, so
+     the pair lands in the middle rather than the text alone. */
+  .page {
+    margin-left: calc(var(--shot-margin) - var(--page-pad));
+    margin-right: auto;
+  }
+
+  .headshot {
+    position: fixed;
+    z-index: 10;
+    top: var(--shot-top);
+    /* Anchored to the window's right edge rather than measured out
+       from the left: `right` lands inside a classic scrollbar, where
+       anything built from 100vw would sit under it. */
+    right: var(--shot-margin);
+    width: var(--shot-w);
+    margin-bottom: 0;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -507,36 +626,6 @@ body {
   border-bottom-color: var(--ink);
 }
 
-.prizes {
-  max-width: 26rem;
-  margin-top: 0.9rem;
-}
-
-.prizes__list li {
-  padding: 0.3rem 0;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.prizes__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 1.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
-.prizes__date {
-  color: var(--muted);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.prizes__text {
-  margin-top: 0.15rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
 .grades__list dd {
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
@@ -719,6 +808,9 @@ body {
   margin-top: 0.7rem;
 }
 
+/* Worn by both kinds of button: the <button> that opens a PDF and the
+   <a> that leaves for a link, which needs the underline taken off to
+   sit level with it. */
 .documents__button {
   padding: 0.3rem 0.75rem;
   color: var(--ink);
@@ -726,6 +818,7 @@ body {
   border: 1px solid var(--ink);
   font-size: 0.9375rem;
   line-height: 1.4;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
 }
@@ -1056,68 +1149,6 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   The Monty Hall figure — the gateway's argument, run a thousand times
-   in the margin instead of screenshotted.
-   ------------------------------------------------------------------ */
-.monty {
-  width: 100%;
-  padding: 0.6rem 0.65rem 0.7rem;
-  border: 1px solid var(--ink);
-}
-
-.monty__caption {
-  display: block;
-  margin-bottom: 0.55rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.3;
-}
-
-.monty__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-}
-
-.monty__value {
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.monty__track {
-  height: 7px;
-  margin: 0.2rem 0 0.6rem;
-  border: 1px solid var(--ink);
-}
-
-.monty__track:last-of-type {
-  margin-bottom: 0.7rem;
-}
-
-/* Repainted every frame while a run is in flight, so no transition. */
-.monty__fill {
-  width: 100%;
-  height: 100%;
-  background: var(--ink);
-  transform-origin: left center;
-}
-
-.monty__run {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  border-bottom: 1px solid var(--hairline);
-  cursor: pointer;
-  transition: color 200ms ease, border-bottom-color 200ms ease;
-}
-
-.monty__run:hover,
-.monty__run:focus-visible {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-
-/* ------------------------------------------------------------------
    Scroll reveal — opacity/transform only, so it stays on the
    compositor. The transition is symmetric: leaving the viewport runs
    the same fade in reverse, ready to play again on the way back.
@@ -1180,9 +1211,294 @@ body {
     flex: none;
   }
 
-  .entry__figure,
-  .monty {
+  .entry__figure {
     max-width: 20rem;
     margin-bottom: 0.9rem;
   }
+}
+
+/* ------------------------------------------------------------------
+   Editing — everything below shows only when signed in, and is kept
+   out of the paper's own vocabulary on purpose: sans-serif, small, and
+   plainly a tool rather than part of the document.
+   ------------------------------------------------------------------ */
+.ed-ui,
+.ed-bar,
+.ed-controls,
+.ed-docs,
+.ed-add,
+.ed-mini,
+.ed-input,
+.ed-status,
+.ed-signin {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* The signed-out line: quiet enough to ignore, findable when wanted. */
+.ed-signin {
+  margin-top: 5rem;
+  text-align: center;
+}
+
+.ed-signin__link {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-signin__link:hover,
+.ed-signin__link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.ed-bar {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.85rem;
+  background: #fff;
+  border: 1px solid var(--ink);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.12);
+}
+
+.ed-bar__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ed-bar__state {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ed-bar__state.is-dirty {
+  color: #9a6b00;
+}
+
+.ed-bar__actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.ed-mini,
+.ed-add {
+  padding: 0.25rem 0.6rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ed-mini:hover:not(:disabled),
+.ed-add:hover {
+  border-color: var(--ink);
+}
+
+.ed-mini:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ed-mini--primary {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.ed-mini--danger:hover {
+  color: #fff;
+  background: #a11;
+  border-color: #a11;
+}
+
+.ed-status {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ed-status--error { color: #a11; }
+.ed-status--ok { color: #2a6b2a; }
+.ed-status--busy { color: var(--muted); }
+
+/* A field being edited is outlined rather than filled, so the page
+   keeps its colour and the text keeps its own type. */
+.ed-field {
+  outline: 1px dashed var(--hairline);
+  outline-offset: 3px;
+  cursor: text;
+}
+
+.ed-field:focus {
+  outline: 1px solid var(--ink);
+}
+
+.ed-field--empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* The abstract's markdown source, shown only while editing it. */
+.abstract__source {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9375rem;
+}
+
+.abstract__para {
+  position: relative;
+}
+
+.abstract__para + .abstract__para {
+  margin-top: 0.9rem;
+}
+
+.ed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.ed-controls button {
+  padding: 0.15rem 0.45rem;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid var(--hairline);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ed-controls button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.ed-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ed-controls__danger:hover {
+  color: #fff !important;
+  background: #a11;
+  border-color: #a11 !important;
+}
+
+.ed-image {
+  position: relative;
+  display: block;
+}
+
+.ed-image__swap {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  background: #fff;
+  border: 1px solid var(--ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.ed-docs {
+  margin-top: 0.8rem;
+  padding: 0.6rem;
+  border: 1px dashed var(--hairline);
+}
+
+.ed-docs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+}
+
+.ed-docs__file {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ed-docs__name {
+  color: var(--muted);
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 0.22rem 0.4rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--hairline);
+}
+
+.ed-input--kind {
+  flex: 0 0 auto;
+}
+
+.ed-input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.ed-add {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .ed-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ed-bar__actions {
+    margin-left: 0;
+  }
+}
+
+.ed-list__row,
+.ed-pairs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin: 0.35rem 0;
+}
+
+.ed-list__row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ed-pairs {
+  margin-top: 0.8rem;
+  padding: 0.6rem;
+  border: 1px dashed var(--hairline);
+}
+
+.ed-input--grade {
+  flex: 0 0 5rem;
 }

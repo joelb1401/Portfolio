@@ -1,9 +1,8 @@
 import React from "react";
 
 import Reveal from "./Reveal";
-
-const TREE_URL = "https://arbor-lime.vercel.app/u/joelb";
-const HOME_URL = "https://arbor-lime.vercel.app/";
+import Editable from "../editor/Editable";
+import { useContent, useEditor } from "../editor/EditorContext";
 
 /**
  * Arbor's mark, copied from the app so the geometry and the stepped
@@ -33,39 +32,44 @@ const ArborMark = () => (
  * like one of its document cards, down to the 10px corners and the
  * accent stripe on the left edge.
  */
-const Arbor = () => (
+const Arbor = () => {
+  const { site } = useContent();
+  const { update } = useEditor();
+  const { arbor } = site;
+
+  return (
   <Reveal as="section" className="arbor" aria-label="Arbor">
     <div className="arbor__card">
       <ArborMark />
 
       <div className="arbor__body">
-        <p className="arbor__name">Arbor</p>
-        <p className="arbor__blurb">
-          Turns a reading list into a knowledge tree. Upload papers and lecture notes,
-          add prerequisites and parents, and see the citations running between them.
-        </p>
+        <Editable as="p" className="arbor__name" value={arbor.name}
+          onChange={(v) => update(["site", "arbor", "name"], v)} />
+        <Editable as="p" multiline className="arbor__blurb" value={arbor.blurb}
+          onChange={(v) => update(["site", "arbor", "blurb"], v)} />
       </div>
 
       <div className="arbor__actions">
         <a
           className="arbor__button arbor__button--accent"
-          href={TREE_URL}
+          href={arbor.treeUrl}
           target="_blank"
           rel="noreferrer"
         >
-          See my knowledge tree
+          {arbor.treeLabel}
         </a>
         <a
           className="arbor__button"
-          href={HOME_URL}
+          href={arbor.homeUrl}
           target="_blank"
           rel="noreferrer"
         >
-          Try it out and create an account
+          {arbor.homeLabel}
         </a>
       </div>
     </div>
   </Reveal>
-);
+  );
+};
 
 export default Arbor;

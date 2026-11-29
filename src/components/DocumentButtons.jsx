@@ -5,12 +5,17 @@ import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 const PdfViewer = lazy(() => import("./PdfViewer"));
 
 /**
- * The read buttons under an entry. Each opens its document in the
- * reader rather than handing the visitor a file to download.
+ * The buttons under an entry. A document is one of two things, and
+ * which one it is, is decided by what it carries:
  *
- * Opening pushes a history entry so a phone's back gesture closes the
- * reader instead of leaving the site. That is done here, in the event
- * handlers, rather than in the reader's effects — an effect that
+ *   { label, title, file }  a PDF, opened in the reader
+ *   { label, href }         a link, opened in a new tab
+ *
+ * so an entry can offer any mix of the two, named however it likes.
+ *
+ * Opening a PDF pushes a history entry so a phone's back gesture closes
+ * the reader instead of leaving the site. That is done here, in the
+ * event handlers, rather than in the reader's effects — an effect that
  * navigates on cleanup fights StrictMode's double invocation and closes
  * the reader the instant it opens.
  */
@@ -45,16 +50,28 @@ const DocumentButtons = ({ documents }) => {
   return (
     <>
       <p className="documents">
-        {documents.map((document, index) => (
-          <button
-            key={document.label}
-            type="button"
-            className="documents__button"
-            onClick={() => show(index)}
-          >
-            {document.label}
-          </button>
-        ))}
+        {documents.map((document, index) =>
+          document.href ? (
+            <a
+              key={`${index}-${document.label}`}
+              className="documents__button"
+              href={document.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {document.label}
+            </a>
+          ) : (
+            <button
+              key={`${index}-${document.label}`}
+              type="button"
+              className="documents__button"
+              onClick={() => show(index)}
+            >
+              {document.label}
+            </button>
+          )
+        )}
       </p>
 
       {open !== null && (

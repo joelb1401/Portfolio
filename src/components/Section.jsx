@@ -1,7 +1,7 @@
 import React from "react";
 
 import Reveal from "./Reveal";
-import { navLinks } from "../constants";
+import { navLinks } from "../content";
 
 /**
  * A numbered section: the number sits in the left margin column, the

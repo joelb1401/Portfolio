@@ -1,0 +1,68 @@
+[
+  {
+    "id": "bsc-project",
+    "name": "Percolation, Random Walks, and Minimal Cutsets on Infinite Graphs",
+    "meta": "Bachelor's project · Supervised by Dr Christoforos Panagiotis, University of Bath · April 2026",
+    "image": "/media/project-cover.png",
+    "description": [
+      "This project studies two fundamental areas of modern probability theory: random walks on graphs and percolation theory. Foundational material is studied from [PO] and [Gri99], covering Bernoulli bond and site percolation, phase transitions, the classical Peierls argument, and the FKG inequality. We then develop the theory of electrical networks and isoperimetric profiles, culminating in a proof that graphs with isoperimetric dimension greater than 2 are uniformly transient.",
+      "We provide a thorough exposition of the paper [EST25], which establishes connections between percolation thresholds and transience of random walks on infinite graphs. This paper encapsulates how probabilistic ideas can be used to obtain deterministic structural results for graphs. We conclude this review with a careful discussion about the 'gap at 1' phenomenon for the critical parameter on transitive graphs.",
+      "We conjecture that the same results of [EST25] are true in the case of site percolation, and attempt to prove them via the same methods. However, we see that this is in fact not possible, and give counterexamples illustrating this. In particular, we show that the prescription of exposed vertex boundaries is too 'expensive'. We consider the class of line graphs to illustrate the difficulties encountered, and prove intermediate results for graphs of bounded degree. We make an original contribution by deducing a corollary which partially extends results by Panagiotis and Severo [PS23], and partially resolves a conjecture posed by Benjamini and Schramm [BS96]."
+    ],
+    "tags": [
+      "Percolation",
+      "Random walks",
+      "Electrical networks",
+      "Isoperimetric inequalities",
+      "Minimal cutsets",
+      "Transience",
+      "Infinite graphs"
+    ],
+    "documents": [
+      {
+        "label": "Read the report",
+        "title": "Percolation, Random Walks, and Minimal Cutsets on Infinite Graphs",
+        "file": "/media/bsc-project-report.pdf"
+      },
+      {
+        "label": "See the presentation",
+        "title": "Bachelor's project presentation",
+        "file": "/media/bsc-project-presentation.pdf"
+      }
+    ]
+  },
+  {
+    "id": "samba-project",
+    "name": "Controlled Measure-valued Martingales and Associated Machine Learning Methods",
+    "meta": "SAMBa summer placement · Supervised by Chaorui Wang, University of Bath · August 2025",
+    "image": "/media/samba-cover.png",
+    "description": [
+      "This report presents an implementation and comprehensive analysis of the deep 2BSDE (second-order backward stochastic differential equation) method for solving stochastic optimal control problems and their associated Hamilton-Jacobi-Bellman (HJB) equations. We begin with a thorough exposition of Brownian motion, stochastic calculus, the Itô formula, and the Euler-Maruyama discretization scheme, establishing the theoretical foundation for understanding second-order BSDEs and their connection to fully nonlinear parabolic partial differential equations.",
+      "We first validate our implementation against a stochastic linear-quadratic control problem with known analytical solutions, demonstrating excellent convergence properties with approximation errors on the order of 10⁻³. We then conduct dimension scaling analysis up to d = 100, revealing exponential growth in computational time and linear scaling in loss with increasing dimension.",
+      "This understanding lays the foundation to substitute the Itô process for measure-valued martingale processes. We implement a three-dimensional process supported on {-1, 0, 1} with a sophisticated cost function incorporating variance and covariance terms, while enforcing constraints to ensure the process remains within the simplex domain. We provide a detailed mathematical analysis of the discretization scheme's recursion relation, which reveals why loss inevitably becomes large for certain parameter combinations. Through examination of the update equations, we demonstrate that the discrete approximation exhibits exponential growth in the final time T, leading to systematic errors that cannot be eliminated through parameter tuning alone.",
+      "We also compare control optimization algorithms, finding that while increasing iterations improves early-stage control approximation, particularly for the first time-step, L-BFGS outperforms ADAM significantly over all time steps. Additional investigations cover discretization parameter optimization and boundary absorption effects.",
+      "Finally, we demonstrate applications in mathematical finance by solving the classical Merton portfolio optimization problem, and how to interpret the results of the algorithm.",
+      "An interesting take-away from the simulations in the project is that controlling the data process within the 2BSDE seems to pose no issues. In the method construction, the data process takes an auxiliary control, since it is actually irrelevant to the success of the algorithm. If we instead run the simulations but use the optimal control in the update equations at each time step instead of the auxiliary control, the results look almost identical. However, one of our investigations indicated that the further away the auxiliary control is from the optimal control, the longer it took for convergence of loss. Hence, it would seem that using the optimal control instead of the auxiliary control and essentially using a modified C2BSDE (controlled 2BSDE) method, we are likely to see faster convergence. It appears that this approach has not been seen before, so a rigorous construction of the method and proof that a solution still exists and is unique may be an interesting direction to pursue."
+    ],
+    "tags": [
+      "Deep 2BSDE",
+      "Stochastic optimal control",
+      "Hamilton-Jacobi-Bellman equations",
+      "Measure-valued martingales",
+      "Machine learning",
+      "Merton portfolio problem"
+    ],
+    "documents": [
+      {
+        "label": "Read the report",
+        "title": "Controlled Measure-valued Martingales and Associated Machine Learning Methods",
+        "file": "/media/samba-report.pdf"
+      },
+      {
+        "label": "See the presentation",
+        "title": "SAMBa summer placement presentation",
+        "file": "/media/samba-presentation.pdf"
+      }
+    ]
+  }
+]

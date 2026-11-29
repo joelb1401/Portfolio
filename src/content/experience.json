@@ -1,0 +1,71 @@
+[
+  {
+    "title": "Teaching Assistant",
+    "company_name": "University of Bath · Part-time",
+    "icon": "/media/bath.png",
+    "date": "Oct 2025 - Present",
+    "points": [
+      "Algebra and introductory number theory tutor to first year undergraduates, as a final-year undergraduate myself."
+    ]
+  },
+  {
+    "title": "Mathematics Research Intern (SAMBa)",
+    "href": "#samba-project",
+    "company_name": "University of Bath · Full-time",
+    "icon": "/media/bath.png",
+    "date": "Jun 2025 - Aug 2025",
+    "points": [
+      "Researching controlled measure-valued martingales and associated machine learning methods. More specifically, applying (a novel approach to) the Deep 2BSDE ML method in the context of a filtering (optimisation and control) problem. Building on research by Professor Alex Cox."
+    ]
+  },
+  {
+    "title": "Audit Industrial Placement",
+    "company_name": "BDO · Internship",
+    "icon": "/media/bdo.png",
+    "date": "Sep 2024 - Jun 2025",
+    "points": []
+  },
+  {
+    "title": "Mathematics Tutor",
+    "company_name": "University of Bath · Part-time",
+    "icon": "/media/bath.png",
+    "date": "Sep 2023 - Feb 2024",
+    "points": [
+      "A-level Mathematics Tutor as part of a college partnership on behalf of Professor Jane White"
+    ]
+  },
+  {
+    "title": "Online Personal Trainer",
+    "company_name": "JB Coaching · Self-employed",
+    "icon": "/media/jb.png",
+    "date": "Jan 2022 - Oct 2022",
+    "points": [
+      "Transforming clients' physical and mental lifestyle through exercise, diet, and stress management."
+    ]
+  },
+  {
+    "title": "Personal Trainer and Wall Climbing Instructor",
+    "company_name": "BH Live · Part-time",
+    "icon": "/media/bhlive.png",
+    "date": "Jan 2021 - Oct 2022",
+    "points": [
+      "Simultaneously a gym floor personal trainer and wall climbing instructor, taking lead roles in both."
+    ]
+  },
+  {
+    "title": "Spring Intern",
+    "company_name": "PwC · Internship",
+    "icon": "/media/pwc.png",
+    "date": "2021 - 2021",
+    "points": [
+      "Completed a consultancy project to find and test solutions for reducing carbon emissions and decrease tax while maintaining product quality."
+    ]
+  },
+  {
+    "title": "Naval Air Squadron Engineer",
+    "company_name": "Royal Navy · Internship",
+    "icon": "/media/navy.png",
+    "date": "2019 - 2019",
+    "points": []
+  }
+]

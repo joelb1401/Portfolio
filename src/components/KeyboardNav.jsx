@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 
-import { navLinks } from "../constants";
+import { navLinks } from "../content";
 
 const isTypingTarget = (target) =>
   target instanceof HTMLElement &&

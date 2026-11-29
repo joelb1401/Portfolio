@@ -1,24 +1,38 @@
 import React from "react";
 
-import MontyFigure from "./MontyFigure";
 import ProjectEntry from "./ProjectEntry";
 import Section from "./Section";
-import { projects, sectionNumber } from "../constants";
+import { sectionNumber } from "../content";
+import { AddEntry } from "../editor/EntryControls";
+import { useContent } from "../editor/EditorContext";
 
-const liveFigures = { monty: <MontyFigure /> };
+const BLANK = {
+  name: "New research entry",
+  meta: "Supervisor, institution, date",
+  description: ["What the work was about."],
+  tags: [],
+  documents: [],
+};
 
-const Works = () => (
-  <Section id="projects">
-    {projects.map((project, index) => (
-      <ProjectEntry
-        key={project.name}
-        number={`${sectionNumber("projects")}.${index + 1}`}
-        delay={Math.min(index, 3) * 60}
-        figure={liveFigures[project.live]}
-        {...project}
-      />
-    ))}
-  </Section>
-);
+const Works = () => {
+  const { research } = useContent();
+
+  return (
+    <Section id="projects">
+      {research.map((project, index) => (
+        <ProjectEntry
+          key={index}
+          index={index}
+          length={research.length}
+          number={`${sectionNumber("projects")}.${index + 1}`}
+          delay={Math.min(index, 3) * 60}
+          {...project}
+        />
+      ))}
+
+      <AddEntry path={["research"]} blank={BLANK} label="research entry" />
+    </Section>
+  );
+};
 
 export default Works;

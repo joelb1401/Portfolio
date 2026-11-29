@@ -1,0 +1,60 @@
+{
+  "masthead": {
+    "name": "Joel Bassil",
+    "subtitle": "PhD Student in Statistical and Applied Mathematics (SAMBa), University of Bath"
+  },
+  "headshot": {
+    "src": "/media/headshot.jpg",
+    "alt": "Joel Bassil"
+  },
+  "abstract": [
+    "I'm a skilled mathematician with a particular interest in probability and its applications. With an overall [degree average of 87%](#bsc-degree), a high first-class, I graduated top of my class and was selected as the winner of the F H Jackson prize for the top student in pure mathematics. More recently, my interests have covered [percolation and network theory](#bsc-project), which was the topic of my bachelor's thesis, and [machine learning (deep 2BSDE method)](#samba-project), which was the topic of a summer research internship project.",
+    "Outside of mathematics, I am a [powerlifter at international level](#powerlifting), having competed for England at the 2026 Commonwealth Championships held in Canada.",
+    "I have also built Arbor — an app that helps keep track of reading, research and learning:"
+  ],
+  "arbor": {
+    "name": "Arbor",
+    "blurb": "Turns a reading list into a knowledge tree. Upload papers and lecture notes, add prerequisites and parents, and see the citations running between them.",
+    "treeUrl": "https://arbor-lime.vercel.app/u/joelb",
+    "treeLabel": "See my knowledge tree",
+    "homeUrl": "https://arbor-lime.vercel.app/",
+    "homeLabel": "Try it out and create an account"
+  },
+  "sections": [
+    {
+      "id": "home",
+      "title": "Home",
+      "number": ""
+    },
+    {
+      "id": "about",
+      "title": "Abstract",
+      "number": ""
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "number": "1"
+    },
+    {
+      "id": "projects",
+      "title": "Research",
+      "number": "2"
+    },
+    {
+      "id": "awards",
+      "title": "Awards",
+      "number": "3"
+    },
+    {
+      "id": "work",
+      "title": "Work Experience",
+      "number": "4"
+    },
+    {
+      "id": "powerlifting",
+      "title": "Powerlifting",
+      "number": "5"
+    }
+  ]
+}

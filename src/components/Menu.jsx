@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-import { navLinks } from "../constants";
+import { navLinks } from "../content";
 import scrollToTop from "./scrollToTop";
 
 const Menu = () => {

@@ -1,0 +1,15 @@
+[
+  {
+    "name": "FH Jackson Prize for Mathematics",
+    "institution": "University of Bath",
+    "icon": "/media/bath.png",
+    "date": "2025/26",
+    "description": "For top performance in pure mathematics."
+  },
+  {
+    "name": "'Excellence in Mathematics' Award",
+    "institution": "City of Portsmouth College",
+    "icon": "/media/college.png",
+    "description": "For top performance in mathematics."
+  }
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "school": "University of Bath",
+    "type": "university",
+    "course": "PhD in Statistical and Applied Mathematics (SAMBa)",
+    "icon": "/media/bath.png",
+    "date": "Sep 2026 - Present"
+  },
+  {
+    "school": "University of Bath",
+    "id": "bsc-degree",
+    "type": "university",
+    "course": "BSc (hons) Mathematics",
+    "grades": "87% degree average (First-class)",
+    "icon": "/media/bath.png",
+    "date": "2022 - 2026",
+    "years": [
+      {
+        "name": "Year 1",
+        "average": "86%",
+        "modules": [
+          {
+            "name": "Vectors, vector calculus and mechanics",
+            "grade": "97%"
+          },
+          {
+            "name": "Probability & statistics 1B",
+            "grade": "95%"
+          },
+          {
+            "name": "Algebra 1B",
+            "grade": "90%"
+          }
+        ]
+      },
+      {
+        "name": "Year 2",
+        "average": "85%",
+        "modules": [
+          {
+            "name": "Probability 2A",
+            "grade": "100%"
+          },
+          {
+            "name": "Probability 2B",
+            "grade": "97%"
+          },
+          {
+            "name": "Ordinary differential equations and control",
+            "grade": "95%"
+          }
+        ]
+      },
+      {
+        "name": "Year 3",
+        "average": "88%",
+        "modules": [
+          {
+            "name": "Number theory and cryptography",
+            "grade": "96%"
+          },
+          {
+            "name": "Discrete probability",
+            "grade": "96%"
+          },
+          {
+            "name": "Measure theory and integration",
+            "grade": "92%"
+          },
+          {
+            "name": "Probability and finance",
+            "grade": "90%"
+          },
+          {
+            "name": "Final-year BSc project",
+            "grade": "88%",
+            "href": "#bsc-project"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "school": "City of Portsmouth College",
+    "type": "college",
+    "course": "A Levels",
+    "grades": "A*A*A*",
+    "icon": "/media/college.png",
+    "date": "2020 - 2022",
+    "subjects": [
+      {
+        "name": "Mathematics",
+        "grade": "A*"
+      },
+      {
+        "name": "Further Mathematics",
+        "grade": "A*"
+      },
+      {
+        "name": "Physics",
+        "grade": "A*"
+      }
+    ]
+  },
+  {
+    "school": "Springfield School",
+    "type": "school",
+    "grades": "99999999977 and L3 Excel Methods",
+    "icon": "/media/springfield.png",
+    "date": "2015 - 2020",
+    "points": [
+      "9 in Maths, Further Maths and English Language."
+    ]
+  }
+]
