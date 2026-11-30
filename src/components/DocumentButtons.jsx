@@ -5,13 +5,25 @@ import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 const PdfViewer = lazy(() => import("./PdfViewer"));
 
 /**
- * The buttons under an entry. A document is one of two things, and
+ * arXiv's wordmark, set rather than drawn: it is a word, so type
+ * renders it sharp at any size and in any colour the button happens
+ * to be, with no file to fetch.
+ */
+const ArxivMark = () => (
+  <span className="documents__arxiv" aria-hidden="true">
+    arXiv
+  </span>
+);
+
+/**
+ * The buttons under an entry. A document is one of three things, and
  * which one it is, is decided by what it carries:
  *
- *   { label, title, file }  a PDF, opened in the reader
- *   { label, href }         a link, opened in a new tab
+ *   { label, title, file }   a PDF, opened in the reader
+ *   { label, href }          a link, opened in a new tab
+ *   { label, href, arxiv }   the same, flying arXiv's wordmark
  *
- * so an entry can offer any mix of the two, named however it likes.
+ * so an entry can offer any mix of them, named however it likes.
  *
  * Opening a PDF pushes a history entry so a phone's back gesture closes
  * the reader instead of leaving the site. That is done here, in the
@@ -59,6 +71,7 @@ const DocumentButtons = ({ documents }) => {
               target="_blank"
               rel="noreferrer"
             >
+              {document.arxiv && <ArxivMark />}
               {document.label}
             </a>
           ) : (

@@ -1534,3 +1534,20 @@ body {
 .ed-input--grade {
   flex: 0 0 5rem;
 }
+
+/* arXiv's wordmark, worn at the head of a button that points there.
+   Their red while the button is at rest; on hover the button fills
+   with ink and the mark takes the button's own colour, which stays
+   legible where the red would not. */
+.documents__arxiv {
+  margin-right: 0.4rem;
+  color: #b31b1b;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: color 160ms ease;
+}
+
+.documents__button:hover .documents__arxiv,
+.documents__button:focus-visible .documents__arxiv {
+  color: inherit;
+}

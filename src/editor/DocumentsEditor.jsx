@@ -3,6 +3,17 @@ import React, { useRef } from "react";
 import { useEditor } from "./EditorContext";
 
 /**
+ * Which of the three kinds a stored document is. A PDF is the one that
+ * carries a file and no address; everything else is a link, and an
+ * arXiv link is a link that says so.
+ */
+const kindOf = (doc) => {
+  if (doc.arxiv) return "arxiv";
+  if (doc.file !== undefined && doc.href === undefined) return "pdf";
+  return "link";
+};
+
+/**
  * The buttons under a research entry, and what each one does.
  *
  * A button is either a PDF opened in the reader or a link opened in a
@@ -23,17 +34,18 @@ const DocumentsEditor = ({ path, documents = [] }) => {
 
   const setKind = (index, kind) => {
     const doc = documents[index];
+    const label = doc.label ?? "";
+
     // Keep the label, drop whatever belonged to the other kind, so a
-    // switched button never keeps a stale file or href behind it.
-    write(
-      documents.map((item, i) =>
-        i !== index
-          ? item
-          : kind === "link"
-            ? { label: doc.label ?? "", href: doc.href ?? "" }
-            : { label: doc.label ?? "", title: doc.title ?? doc.label ?? "", file: doc.file ?? "" }
-      )
-    );
+    // switched button never keeps a stale file, href or mark behind it.
+    const rebuilt =
+      kind === "pdf"
+        ? { label, title: doc.title ?? label, file: doc.file ?? "" }
+        : kind === "arxiv"
+          ? { label, href: doc.href ?? "", arxiv: true }
+          : { label, href: doc.href ?? "" };
+
+    write(documents.map((item, i) => (i === index ? rebuilt : item)));
   };
 
   const choose = (index) => async (event) => {
@@ -54,7 +66,8 @@ const DocumentsEditor = ({ path, documents = [] }) => {
       <span className="field-label">Buttons</span>
 
       {documents.map((doc, index) => {
-        const isLink = Boolean(doc.href) || doc.file === undefined;
+        const kind = kindOf(doc);
+        const isLink = kind !== "pdf";
 
         return (
           <div className="ed-docs__row" key={index}>
@@ -67,18 +80,19 @@ const DocumentsEditor = ({ path, documents = [] }) => {
 
             <select
               className="ed-input ed-input--kind"
-              value={isLink ? "link" : "pdf"}
+              value={kind}
               onChange={(event) => setKind(index, event.target.value)}
             >
               <option value="pdf">PDF</option>
               <option value="link">Link</option>
+              <option value="arxiv">arXiv</option>
             </select>
 
             {isLink ? (
               <input
                 className="ed-input"
                 value={doc.href ?? ""}
-                placeholder="https://…"
+                placeholder={kind === "arxiv" ? "https://arxiv.org/abs/…" : "https://…"}
                 onChange={(event) => edit(index, { href: event.target.value })}
               />
             ) : (

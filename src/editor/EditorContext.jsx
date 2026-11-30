@@ -55,12 +55,22 @@ const serialise = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 export const EditorProvider = ({ children }) => {
   const [content, setContent] = useState(initial);
-  const [baseline] = useState(initial);
+  // What is in the repo as far as this session knows: the files as
+  // loaded, and then whatever was last published over them. Changes
+  // are measured against it, so publishing settles the page rather
+  // than leaving it looking permanently unsaved.
+  const [baseline, setBaseline] = useState(initial);
   const [authenticated, setAuthenticated] = useState(false);
   const [editing, setEditing] = useState(false);
-  // Uploads not yet committed: repo path -> { base64, url } where url is
-  // an object URL so the page can show the file before it exists.
+  // Every file uploaded this session: repo path -> { base64, url },
+  // the url an object URL so the page can show it before it exists.
+  // These outlive a publish on purpose — the commit lands at once but
+  // the deploy serving the file is a minute behind it, and dropping
+  // the preview would blank the picture in between.
   const [media, setMedia] = useState(() => new Map());
+  // Which of them are not in the repo yet. Separate from the blobs
+  // above because only this should count as unpublished work.
+  const [pending, setPending] = useState(() => new Set());
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -219,11 +229,8 @@ export const EditorProvider = ({ children }) => {
       reader.readAsDataURL(file);
     });
 
-    setMedia((current) => {
-      const next = new Map(current);
-      next.set(path, { base64, url: URL.createObjectURL(file) });
-      return next;
-    });
+    setMedia((current) => new Map(current).set(path, { base64, url: URL.createObjectURL(file) }));
+    setPending((current) => new Set(current).add(path));
 
     return path;
   }, []);
@@ -242,7 +249,7 @@ export const EditorProvider = ({ children }) => {
     [content, baseline]
   );
 
-  const dirty = changedFiles.length > 0 || media.size > 0;
+  const dirty = changedFiles.length > 0 || pending.size > 0;
 
   /**
    * One commit for the lot: a blob per changed file and per upload, a
@@ -256,6 +263,11 @@ export const EditorProvider = ({ children }) => {
     setBusy(true);
     setStatus({ kind: "busy", message: "Publishing…" });
 
+    // Fixed now, so that anything typed while this runs is still
+    // counted as unpublished once it finishes.
+    const snapshot = structuredClone(content);
+    const uploading = [...pending];
+
     try {
       const ref = await call("headRef");
       const headSha = ref.object.sha;
@@ -265,15 +277,15 @@ export const EditorProvider = ({ children }) => {
 
       for (const key of changedFiles) {
         const blob = await call("createBlob", {
-          content: serialise(content[key]),
+          content: serialise(snapshot[key]),
           encoding: "utf-8",
         });
         tree.push({ path: FILES[key], mode: "100644", type: "blob", sha: blob.sha });
       }
 
-      for (const [path, file] of media) {
+      for (const path of uploading) {
         const blob = await call("createBlob", {
-          content: file.base64,
+          content: media.get(path).base64,
           encoding: "base64",
         });
         tree.push({
@@ -287,7 +299,7 @@ export const EditorProvider = ({ children }) => {
       const built = await call("createTree", { base_tree: head.tree.sha, tree });
       const summary = [
         changedFiles.length && `${changedFiles.length} section(s)`,
-        media.size && `${media.size} file(s)`,
+        uploading.length && `${uploading.length} file(s)`,
       ]
         .filter(Boolean)
         .join(" and ");
@@ -300,7 +312,15 @@ export const EditorProvider = ({ children }) => {
 
       await call("updateRef", { sha: commit.sha });
 
-      setMedia(new Map());
+      // What was just sent is now what the repo holds, so nothing of
+      // it counts as unpublished any longer. The blobs stay for the
+      // preview; only their pending marks are cleared.
+      setBaseline(snapshot);
+      setPending((current) => {
+        const next = new Set(current);
+        uploading.forEach((path) => next.delete(path));
+        return next;
+      });
       setStatus({
         kind: "ok",
         message: "Published. Vercel will rebuild in about a minute.",
@@ -316,13 +336,24 @@ export const EditorProvider = ({ children }) => {
     } finally {
       setBusy(false);
     }
-  }, [busy, changedFiles, content, dirty, media, toggleEditing]);
+  }, [busy, changedFiles, content, dirty, media, pending, toggleEditing]);
 
   const discard = useCallback(() => {
-    setContent(initial());
-    setMedia(new Map());
+    setContent(structuredClone(baseline));
+    // Only the uploads that never made it to the repo are thrown
+    // away; ones already published are still being shown from here.
+    setMedia((current) => {
+      const next = new Map(current);
+      pending.forEach((path) => {
+        const file = next.get(path);
+        if (file) URL.revokeObjectURL(file.url);
+        next.delete(path);
+      });
+      return next;
+    });
+    setPending(new Set());
     setStatus({ kind: "ok", message: "Changes discarded." });
-  }, []);
+  }, [baseline, pending]);
 
   const logout = useCallback(async () => {
     await endSession();
