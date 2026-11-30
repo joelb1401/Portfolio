@@ -1414,20 +1414,39 @@ body {
 }
 
 .ed-image {
-  position: relative;
   display: block;
 }
 
+/* Under the picture, never over it. A logo is 2.25rem square and the
+   button is wider than that, so anything laid on top covered the very
+   thing it was offering to replace. The image above it is a block, so
+   the button falls to the next line on its own. */
 .ed-image__swap {
-  position: absolute;
-  left: 0.3rem;
-  bottom: 0.3rem;
+  display: inline-block;
+  margin-top: 0.3rem;
   padding: 0.15rem 0.45rem;
   background: #fff;
   border: 1px solid var(--ink);
   font-family: inherit;
   font-size: 0.75rem;
   cursor: pointer;
+}
+
+.ed-image__swap:hover,
+.ed-image__swap:focus-visible {
+  color: #fff;
+  background: var(--ink);
+}
+
+/* Stands in for a picture that is not there yet, so an entry created
+   from scratch has something to aim the control at. */
+.ed-image__empty {
+  display: block;
+  padding: 0.7rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+  border: 1px dashed var(--hairline);
 }
 
 .ed-docs {

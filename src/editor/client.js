@@ -47,8 +47,25 @@ export const call = (op, params) =>
     }
 
     if (!result.ok || result.body?.ok === false) {
+      /**
+       * GitHub answers 404 for a repository a token cannot see, the
+       * same as for one that is not there — so a bare "Not Found" is
+       * the one error here that never means what it says. Name the
+       * two things that actually cause it.
+       */
+      const target = result.body?.target;
+
+      if (result.status === 404) {
+        throw new Error(
+          `${op} returned 404 for ${target ?? "the configured repository"}. ` +
+            `Either that is not the right repository, or the GitHub App is not ` +
+            `installed on it.`
+        );
+      }
+
+      const detail = result.body?.error ?? result.body?.data?.message;
       throw new Error(
-        result.body?.error ?? result.body?.data?.message ?? `github_${result.status}`
+        `${op}${target ? ` on ${target}` : ""} — ${result.status}${detail ? ` ${detail}` : ""}`
       );
     }
 

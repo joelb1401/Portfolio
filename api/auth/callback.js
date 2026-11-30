@@ -21,9 +21,11 @@ const sameString = (a, b) => {
 };
 
 /** Back to the page with a short reason, never a token, in the URL. */
-const bounce = (req, res, cookies, outcome) => {
+const bounce = (req, res, cookies, outcome, extra = {}) => {
   setCookies(res, cookies);
-  res.status(302).setHeader("Location", `${siteOrigin(req)}/portfolio?auth=${outcome}`);
+
+  const query = new URLSearchParams({ auth: outcome, ...extra });
+  res.status(302).setHeader("Location", `${siteOrigin(req)}/portfolio?${query}`);
   res.end();
 };
 
@@ -61,7 +63,14 @@ export default async function handler(req, res) {
   // The owner check. Compared as strings so an env var set to "12345"
   // matches the number GitHub sends.
   if (String(userId) !== String(config().allowedUserId)) {
-    return bounce(req, res, [dropState], "not_authorised");
+    /**
+     * Report which account did sign in. A GitHub user id is public,
+     * and the only person who sees this is whoever just authorised —
+     * who necessarily knows their own. It says nothing about the id
+     * that is allowed, and it turns the one failure that looks like a
+     * bug into one that names its own cause.
+     */
+    return bounce(req, res, [dropState], "not_authorised", { saw: String(userId) });
   }
 
   return bounce(

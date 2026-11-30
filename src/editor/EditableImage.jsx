@@ -3,10 +3,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useEditor } from "./EditorContext";
 
 /**
- * A picture that can be swapped for an uploaded one. Out of edit mode
- * it is an ordinary <img>; in it, clicking opens a file picker and the
- * chosen file shows immediately, from an object URL, long before it is
- * committed to the repo.
+ * A picture that can be swapped for an uploaded one, or given one it
+ * never had. Out of edit mode it is an ordinary <img>, or nothing at
+ * all where there is no file — a gap reads better than a broken-image
+ * icon. In edit mode there is always a control, because an entry added
+ * from scratch starts with no picture and needs a way to gain one.
  */
 const EditableImage = ({ src, alt = "", onChange, className = "", ...rest }) => {
   const { editing, addMedia, resolve, setStatus } = useEditor();
@@ -17,20 +18,20 @@ const EditableImage = ({ src, alt = "", onChange, className = "", ...rest }) => 
   // says nothing about this one.
   useEffect(() => setBroken(false), [src]);
 
-  // A file that is not there yet should leave a gap, not a broken-image
-  // icon. In edit mode it still shows, so there is something to click.
-  if (!src || (broken && !editing)) return null;
+  const missing = !src || broken;
 
-  const image = (
-    <img
-      className={className}
-      src={resolve(src)}
-      alt={alt}
-      onError={() => setBroken(true)}
-      {...rest}
-    />
-  );
-  if (!editing) return image;
+  if (!editing) {
+    if (missing) return null;
+    return (
+      <img
+        className={className}
+        src={resolve(src)}
+        alt={alt}
+        onError={() => setBroken(true)}
+        {...rest}
+      />
+    );
+  }
 
   const choose = async (event) => {
     const file = event.target.files?.[0];
@@ -47,21 +48,27 @@ const EditableImage = ({ src, alt = "", onChange, className = "", ...rest }) => 
 
   return (
     <span className="ed-image">
-      {image}
+      {missing ? (
+        <span className="ed-image__empty">No image</span>
+      ) : (
+        <img
+          className={className}
+          src={resolve(src)}
+          alt={alt}
+          onError={() => setBroken(true)}
+          {...rest}
+        />
+      )}
+
       <button
         type="button"
         className="ed-image__swap"
         onClick={() => input.current?.click()}
       >
-        Replace
+        {missing ? "Add image" : "Replace"}
       </button>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={choose}
-      />
+
+      <input ref={input} type="file" accept="image/*" hidden onChange={choose} />
     </span>
   );
 };

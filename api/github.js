@@ -141,6 +141,21 @@ export default async function handler(req, res) {
   const body = text ? JSON.parse(text) : null;
 
   // Pass GitHub's own status through so the client can tell a conflict
-  // from a bad request, but never anything carrying a credential.
-  json(res, response.status, { ok: response.ok, data: body });
+  // from a bad request, but never anything carrying a credential. The
+  // op goes back too: a publish makes six calls, and knowing which one
+  // failed is most of knowing why.
+  //
+  // A failure also names the repository it was aimed at. GitHub says
+  // "Not Found" both for a repository that is missing and for one the
+  // token may not see, so the single most useful thing to know is
+  // which repository was asked for — and only the signed-in owner can
+  // ever reach this line.
+  const target = `${settings.owner}/${settings.repo}@${settings.branch}`;
+
+  json(res, response.status, {
+    ok: response.ok,
+    op: name,
+    ...(response.ok ? {} : { target }),
+    data: body,
+  });
 }

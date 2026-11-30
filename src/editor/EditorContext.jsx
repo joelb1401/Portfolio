@@ -77,14 +77,19 @@ export const EditorProvider = ({ children }) => {
     const outcome = params.get("auth");
     if (!outcome) return;
 
+    const saw = params.get("saw");
+    const reason =
+      outcome === "not_authorised" && saw
+        ? `Signed in as GitHub account ${saw}, which is not the one ALLOWED_GITHUB_USER_ID names.`
+        : `Sign-in failed: ${outcome.replace(/_/g, " ")}`;
+
     setStatus(
-      outcome === "ok"
-        ? { kind: "ok", message: "Signed in." }
-        : { kind: "error", message: `Sign-in failed: ${outcome.replace(/_/g, " ")}` }
+      outcome === "ok" ? { kind: "ok", message: "Signed in." } : { kind: "error", message: reason }
     );
     if (outcome === "ok") setEditing(true);
 
     params.delete("auth");
+    params.delete("saw");
     const query = params.toString();
     window.history.replaceState(
       window.history.state,
