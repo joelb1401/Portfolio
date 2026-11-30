@@ -3,10 +3,16 @@
     "name": "Counting Minimal Vertex Cutsets and a Gap at 1 for Site Percolation on Vertex-Transitive Graphs",
     "meta": "October 2026",
     "description": [
-      "What the work was about."
+      "We consider site percolation on general graphs and give a sufficient condition on the escape probability of a certain random walk with degree-dependent conductances, such that the number of minimal vertex cutsets of size n separating a given vertex from infinity is bounded above exponentially in n. This result extends Theorem 2 of [EST25] under slightly stronger assumptions. Moreover, we give an alternative sufficient condition in terms of the isoperimetric dimension or, more specifically, an isoperimetric-type inequality. Furthermore, our theorem is sufficient to extend the results of Panagiotis and Severo [PS23], and show that there exists a universal positive constant ε1 such that site percolation on every infinite, connected, locally finite, vertex-transitive graph satisfies pc = 1 or pc ≤ 1 − ε1."
     ],
     "tags": [],
-    "documents": []
+    "documents": [
+      {
+        "label": "arXiv:2610.08261",
+        "href": "https://arxiv.org/abs/2610.08261"
+      }
+    ],
+    "image": "/media/screenshot-2026-11-30-at-13.28.33-0hws.png"
   },
   {
     "id": "bsc-project",
