@@ -3,7 +3,9 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -97,6 +99,55 @@ export const EditorProvider = ({ children }) => {
       window.location.pathname + (query ? `?${query}` : "")
     );
   }, []);
+
+  /**
+   * Turning edit mode on or off changes how tall the page is — clamped
+   * abstracts open into full lists, every entry grows a toolbar — so
+   * whatever you were reading slides away under you.
+   *
+   * The fix is to hold on to a landmark rather than to a scroll offset:
+   * note where the topmost thing on screen sits before the switch, and
+   * once the new layout has settled, shift the page by however far
+   * that same element has moved. The scroll position changes; the view
+   * does not.
+   */
+  const anchor = useRef(null);
+
+  const toggleEditing = useCallback((next) => {
+    const landmarks = document.querySelectorAll(
+      ".masthead, .abstract, .arbor, .section, .entry"
+    );
+
+    anchor.current = null;
+    for (const node of landmarks) {
+      const rect = node.getBoundingClientRect();
+      // The first one not yet scrolled past is the one being read.
+      if (rect.bottom > 0) {
+        anchor.current = { node, top: rect.top };
+        break;
+      }
+    }
+
+    setEditing(next);
+  }, []);
+
+  // Before the browser paints, so the correction is never seen as a jump.
+  useLayoutEffect(() => {
+    const held = anchor.current;
+    anchor.current = null;
+    if (!held || !held.node.isConnected) return;
+
+    const delta = held.node.getBoundingClientRect().top - held.top;
+    if (Math.abs(delta) < 1) return;
+
+    // html carries scroll-behavior: smooth, which would animate a
+    // correction that is meant to be invisible.
+    const root = document.documentElement;
+    const behaviour = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollBy(0, delta);
+    root.style.scrollBehavior = behaviour;
+  }, [editing]);
 
   const update = useCallback((path, value) => {
     setContent((current) =>
@@ -257,7 +308,7 @@ export const EditorProvider = ({ children }) => {
     } catch (error) {
       if (error.unauthenticated) {
         setAuthenticated(false);
-        setEditing(false);
+        toggleEditing(false);
         setStatus({ kind: "error", message: "Signed out — please sign in again." });
       } else {
         setStatus({ kind: "error", message: `Publish failed: ${error.message}` });
@@ -265,7 +316,7 @@ export const EditorProvider = ({ children }) => {
     } finally {
       setBusy(false);
     }
-  }, [busy, changedFiles, content, dirty, media]);
+  }, [busy, changedFiles, content, dirty, media, toggleEditing]);
 
   const discard = useCallback(() => {
     setContent(initial());
@@ -276,15 +327,15 @@ export const EditorProvider = ({ children }) => {
   const logout = useCallback(async () => {
     await endSession();
     setAuthenticated(false);
-    setEditing(false);
-  }, []);
+    toggleEditing(false);
+  }, [toggleEditing]);
 
   const value = useMemo(
     () => ({
       content,
       authenticated,
       editing,
-      setEditing,
+      setEditing: toggleEditing,
       dirty,
       busy,
       status,
@@ -302,6 +353,7 @@ export const EditorProvider = ({ children }) => {
       content,
       authenticated,
       editing,
+      toggleEditing,
       dirty,
       busy,
       status,
