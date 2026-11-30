@@ -1,5 +1,14 @@
 [
   {
+    "name": "Counting Minimal Vertex Cutsets and a Gap at 1 for Site Percolation on Vertex-Transitive Graphs",
+    "meta": "October 2026",
+    "description": [
+      "What the work was about."
+    ],
+    "tags": [],
+    "documents": []
+  },
+  {
     "id": "bsc-project",
     "name": "Percolation, Random Walks, and Minimal Cutsets on Infinite Graphs",
     "meta": "Bachelor's project · Supervised by Dr Christoforos Panagiotis, University of Bath · April 2026",
