@@ -6,13 +6,20 @@
 const OAUTH_URL = "https://github.com/login/oauth/access_token";
 const API = "https://api.github.com";
 
+// Pasting into a hosting dashboard picks up stray whitespace easily,
+// and an id with a space on the end fails the owner check in a way
+// that looks exactly like signing in with the wrong account.
+// A variable present but blank counts as absent: ?? would keep the
+// empty string and let it through as if it had been set.
+const env = (name, fallback) => process.env[name]?.trim() || fallback;
+
 export const config = () => ({
-  clientId: process.env.GITHUB_APP_CLIENT_ID,
-  clientSecret: process.env.GITHUB_APP_CLIENT_SECRET,
-  allowedUserId: process.env.ALLOWED_GITHUB_USER_ID,
-  owner: process.env.GITHUB_REPO_OWNER,
-  repo: process.env.GITHUB_REPO_NAME,
-  branch: process.env.GITHUB_REPO_BRANCH ?? "main",
+  clientId: env("GITHUB_APP_CLIENT_ID"),
+  clientSecret: env("GITHUB_APP_CLIENT_SECRET"),
+  allowedUserId: env("ALLOWED_GITHUB_USER_ID"),
+  owner: env("GITHUB_REPO_OWNER"),
+  repo: env("GITHUB_REPO_NAME"),
+  branch: env("GITHUB_REPO_BRANCH", "main"),
 });
 
 /** Names every variable that must be set, so a misconfigured deploy

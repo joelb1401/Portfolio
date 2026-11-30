@@ -193,11 +193,10 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   Headshot — in the flow above the abstract by default, so it scrolls
-   off with everything else. The page is weighted left, so past a point
-   the viewport is wide enough to carry the photo in the empty band to
-   its right: there it lifts out of the flow and holds that position
-   for the whole scroll.
+   Headshot — above the abstract by default. Past a point the window is
+   wide enough to carry it in the band beside the text instead, where
+   it is placed against the page rather than the window, so that at
+   every width it scrolls up and away with everything else.
 
    Once it is beside the text, the thing centred in the window is the
    two of them together — text, gap, photo — which leaves the text
@@ -229,18 +228,19 @@ body {
 
 @media (min-width: 92.75rem) {
   :root {
-    /* The smallest of three ceilings, each 0.8 × a height where it is
-       the height that binds, since 4:5 makes width four fifths of it:
+    /* The smaller of two ceilings, each 0.8 × a height where it is the
+       height that binds, since 4:5 makes width four fifths of it:
          what the window has left after the text, the gap between them
            and an outer margin on each side;
-         the rule under Education, which it should not reach past;
-         the window, which a fixed photo must not hang below. */
+         the rule under Education, which it should not reach past.
+       There is no window-height ceiling: that one existed to stop a
+       pinned photo hanging off the bottom of the screen, and a photo
+       that scrolls simply carries on down the page. */
     --shot-w: min(
       calc(
         100vw - var(--page-body) - var(--shot-gap) - 2 * var(--shot-outer)
       ),
-      calc(var(--shot-max-h) * 0.8),
-      calc((100vh - 2 * var(--shot-top)) * 0.8)
+      calc(var(--shot-max-h) * 0.8)
     );
 
     /* What is over at each end once text, gap and photo are laid out.
@@ -251,20 +251,21 @@ body {
   }
 
   /* Shifted off centre by exactly half the band the photo occupies, so
-     the pair lands in the middle rather than the text alone. */
+     the pair lands in the middle rather than the text alone. Also the
+     frame the photo is placed against. */
   .page {
+    position: relative;
     margin-left: calc(var(--shot-margin) - var(--page-pad));
     margin-right: auto;
   }
 
   .headshot {
-    position: fixed;
-    z-index: 10;
+    position: absolute;
+    /* Measured from the page, not the window, which is what makes it
+       travel with the page as it scrolls. 100% is the page's right
+       edge; less its padding is where the text stops. */
     top: var(--shot-top);
-    /* Anchored to the window's right edge rather than measured out
-       from the left: `right` lands inside a classic scrollbar, where
-       anything built from 100vw would sit under it. */
-    right: var(--shot-margin);
+    left: calc(100% - var(--page-pad) + var(--shot-gap));
     width: var(--shot-w);
     margin-bottom: 0;
   }
@@ -1088,8 +1089,11 @@ body {
   transition: opacity 220ms ease;
 }
 
-.rail:hover ul::before,
-.rail:focus-within ul::before {
+/* The panel exists so the titles stay legible where they open over
+   the page. Held open in the margin there is nothing behind them, so
+   it would only add weight. */
+.rail:not(.is-open):hover ul::before,
+.rail:not(.is-open):focus-within ul::before {
   opacity: 1;
 }
 
@@ -1143,9 +1147,18 @@ body {
 }
 
 .rail:hover .rail__title,
-.rail:focus-within .rail__title {
+.rail:focus-within .rail__title,
+.rail.is-open .rail__title,
+.rail.is-measuring .rail__title {
   max-width: 9rem;
   opacity: 1;
+}
+
+/* Worn for a single frame while the open width is read, so what comes
+   back is where the titles settle rather than part-way through the
+   animation towards it. */
+.rail.is-measuring .rail__title {
+  transition: none;
 }
 
 /* ------------------------------------------------------------------

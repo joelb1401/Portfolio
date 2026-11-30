@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { navLinks } from "../content";
 import scrollToTop from "./scrollToTop";
+
+/** Breathing room between the open rail and the first line of text. */
+const CLEARANCE = 16;
 
 /**
  * A fixed index in the left margin. The tick beside the section you are
@@ -11,6 +14,52 @@ import scrollToTop from "./scrollToTop";
  */
 const SectionRail = () => {
   const [active, setActive] = useState(navLinks[0].id);
+  const [open, setOpen] = useState(false);
+  const railRef = useRef(null);
+
+  /**
+   * Hold the titles open wherever the margin is wide enough to take
+   * them, and fall back to opening on hover where it is not.
+   *
+   * Both halves of that are measured rather than assumed. How much
+   * room there is does not rise steadily with the window — the band
+   * the photo sits in pushes the text leftward over one stretch of
+   * widths — and how much the rail needs depends on the section
+   * names, which are editable. A breakpoint could only guess at
+   * either; asking the layout is exact.
+   */
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return undefined;
+
+    const fits = () => {
+      // Below its own breakpoint the rail is not laid out at all.
+      if (window.getComputedStyle(rail).display === "none") return false;
+
+      const page = document.querySelector(".page");
+      if (!page) return false;
+
+      // Width with the titles out, taken without letting it paint —
+      // the class the measurement uses has the transition off, so the
+      // value read is where the open rail would settle, not where an
+      // animation happens to be.
+      rail.classList.add("is-measuring");
+      const needed = rail.getBoundingClientRect().width;
+      rail.classList.remove("is-measuring");
+
+      const text =
+        page.getBoundingClientRect().left +
+        parseFloat(window.getComputedStyle(page).paddingLeft);
+
+      return needed + CLEARANCE <= text;
+    };
+
+    const update = () => setOpen(fits());
+
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -54,7 +103,11 @@ const SectionRail = () => {
   }, []);
 
   return (
-    <nav className="rail" aria-label="Sections">
+    <nav
+      ref={railRef}
+      className={`rail${open ? " is-open" : ""}`}
+      aria-label="Sections"
+    >
       <ul>
         {navLinks.map((nav) => (
           <li
